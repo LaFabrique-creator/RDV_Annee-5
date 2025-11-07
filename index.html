@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription aux Rendez-vous</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f5f5f5;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="date"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .schedule-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        .schedule-table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        .schedule-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .time-cell {
+            font-weight: bold;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        input[type="checkbox"]:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .slot-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .slot-taken {
+            background: #ffebee;
+        }
+
+        .slot-info {
+            font-size: 11px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #388e3c;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .admin-section {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .appointments-list {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .appointment-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .appointment-item:last-child {
+            border-bottom: none;
+        }
+
+        .appointment-info {
+            flex: 1;
+        }
+
+        .appointment-time {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .appointment-student {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-delete:hover {
+            background: #da190b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #667eea;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-table {
+                font-size: 12px;
+            }
+
+            .schedule-table th,
+            .schedule-table td {
+                padding: 5px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('student')">📅 Inscription Étudiant</button>
+            <button class="tab" onclick="showTab('admin')">🔐 Administration</button>
+        </div>
+
+        <!-- ONGLET ÉTUDIANT -->
+        <div id="student-tab" class="tab-content active">
+            <h1>Inscription aux Rendez-vous - Année 5</h1>
+            <p class="subtitle">Remplissez vos informations et sélectionnez UN SEUL créneau par enseignant</p>
+
+            <div id="student-message"></div>
+
+            <div class="alert alert-warning" id="date-info">
+                <strong>Date du RDV : </strong><span id="current-rdv-date">Non définie par l'administrateur</span>
+            </div>
+
+            <form id="student-form">
+                <input type="hidden" id="rdv-date">
+
+                <div class="info-row">
+                    <div class="form-group">
+                        <label for="nom">Nom *</label>
+                        <input type="text" id="nom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prenom">Prénom *</label>
+                        <input type="text" id="prenom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 15px;">Sélectionnez votre créneau :</h3>
+
+                <div style="overflow-x: auto;">
+                    <table class="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Heure</th>
+                                <th>Claire + Samuel<br><small style="font-weight: normal; font-size: 0.85em;">Mardi et Mercredi<br>semaines impaires</small></th>
+                                <th>Claire Malrieux<br><small style="font-weight: normal; font-size: 0.85em;">Labo des Matériaux<br>Jeudi AM semaines impaires</small></th>
+                                <th>Samuel François<br><small style="font-weight: normal; font-size: 0.85em;">Mardi et Mercredi<br>semaines paires</small></th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-body">
+                            <!-- Généré par JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">✓ Valider mon inscription</button>
+                    <button type="button" class="btn" onclick="resetForm()">↻ Réinitialiser</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ONGLET ADMIN -->
+        <div id="admin-tab" class="tab-content">
+            <h1>Panneau d'Administration</h1>
+            <p class="subtitle">Gestion des rendez-vous</p>
+
+            <div id="admin-message"></div>
+
+            <div class="admin-section">
+                <div class="form-group">
+                    <label for="admin-password">Mot de passe administrateur *</label>
+                    <input type="password" id="admin-password" placeholder="Entrez le mot de passe">
+                </div>
+                <button class="btn btn-success" onclick="verifyAdmin()">🔓 Se connecter</button>
+            </div>
+
+            <div id="admin-content" style="display: none;">
+                <div class="admin-section">
+                    <h3>Configuration de la date des rendez-vous</h3>
+                    <div class="form-group">
+                        <label for="admin-rdv-date">Date du RDV *</label>
+                        <input type="date" id="admin-rdv-date">
+                    </div>
+                    <button class="btn btn-success" onclick="setRdvDate()">💾 Définir la date</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-appointments">0</div>
+                        <div class="stat-label">Rendez-vous</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-slots">48</div>
+                        <div class="stat-label">Créneaux disponibles</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="fill-rate">0%</div>
+                        <div class="stat-label">Taux de remplissage</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-danger" onclick="resetAllAppointments()">🗑️ Réinitialiser tout</button>
+                    <button class="btn btn-primary" onclick="exportData()">📥 Exporter en CSV</button>
+                </div>
+
+                <h3 style="margin-bottom: 15px;">Liste des inscriptions :</h3>
+                <div class="appointments-list" id="appointments-list">
+                    <!-- Généré par JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = 'admin123';
+        const ENSEIGNANTS = ['Claire + Samuel', 'Claire Malrieux', 'Samuel François'];
+        const HEURES = ['9h00', '9h30', '10h00', '10h30', '11h00', '11h30', 
+                        '12h00', '12h30', '14h00', '14h30', '15h00', '15h30', 
+                        '16h00', '16h30', '17h00', '17h30'];
+
+        // Stockage des rendez-vous
+        let appointments = {};
+        let rdvDate = null;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAppointments();
+            loadRdvDate();
+            generateSchedule();
+            updateScheduleDisplay();
+            updateDateDisplay();
+        });
+
+        // Générer le tableau des créneaux
+        function generateSchedule() {
+            const tbody = document.getElementById('schedule-body');
+            tbody.innerHTML = '';
+
+            HEURES.forEach(heure => {
+                const tr = document.createElement('tr');
+                
+                const tdTime = document.createElement('td');
+                tdTime.className = 'time-cell';
+                tdTime.textContent = heure;
+                tr.appendChild(tdTime);
+
+                ENSEIGNANTS.forEach(enseignant => {
+                    const td = document.createElement('td');
+                    const slotId = `${heure}_${enseignant}`;
+                    
+                    const label = document.createElement('label');
+                    label.className = 'slot-label';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.name = 'slot';
+                    checkbox.value = slotId;
+                    checkbox.id = slotId;
+                    checkbox.onchange = handleSlotSelection;
+                    
+                    label.appendChild(checkbox);
+                    td.appendChild(label);
+                    
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Gérer la sélection (un seul créneau par enseignant)
+        function handleSlotSelection(e) {
+            if (e.target.checked) {
+                const selectedSlot = e.target.value;
+                const [heure, enseignant] = selectedSlot.split('_');
+                
+                // Récupérer l'email de l'étudiant
+                const email = document.getElementById('email').value;
+                
+                if (!email) {
+                    e.target.checked = false;
+                    showMessage('student-message', '⚠️ Veuillez d\'abord renseigner votre email', 'warning');
+                    document.getElementById('email').focus();
+                    return;
+                }
+                
+                // Vérifier si l'étudiant a déjà un RDV avec cet enseignant
+                const existingAppointment = Object.values(appointments).find(
+                    appt => appt.email === email && appt.slot.split('_')[1] === enseignant
+                );
+                
+                if (existingAppointment) {
+                    e.target.checked = false;
+                    const existingSlot = existingAppointment.slot.split('_')[0];
+                    showMessage('student-message', 
+                        `⚠️ Vous avez déjà un rendez-vous avec ${enseignant} à ${existingSlot}. Vous ne pouvez avoir qu'un seul créneau par enseignant.`, 
+                        'error');
+                    return;
+                }
+            }
+        }
+
+        // Mettre à jour l'affichage des créneaux pris
+        function updateScheduleDisplay() {
+            HEURES.forEach(heure => {
+                ENSEIGNANTS.forEach(enseignant => {
+                    const slotId = `${heure}_${enseignant}`;
+                    const checkbox = document.getElementById(slotId);
+                    const td = checkbox.parentElement.parentElement;
+                    
+                    if (appointments[slotId]) {
+                        td.classList.add('slot-taken');
+                        checkbox.disabled = true;
+                        const info = document.createElement('div');
+                        info.className = 'slot-info';
+                        info.textContent = `${appointments[slotId].nom} ${appointments[slotId].prenom}`;
+                        if (!td.querySelector('.slot-info')) {
+                            td.appendChild(info);
+                        }
+                    } else {
+                        td.classList.remove('slot-taken');
+                        checkbox.disabled = false;
+                        const info = td.querySelector('.slot-info');
+                        if (info) info.remove();
+                    }
+                });
+            });
+        }
+
+        // Formulaire étudiant
+        document.getElementById('student-form').onsubmit = function(e) {
+            e.preventDefault();
+            
+            if (!rdvDate) {
+                showMessage('student-message', '⚠️ La date du RDV n\'a pas encore été définie par l\'administrateur', 'error');
+                return;
+            }
+            
+            const selectedSlots = document.querySelectorAll('input[name="slot"]:checked');
+            
+            if (selectedSlots.length === 0) {
+                showMessage('student-message', 'Veuillez sélectionner au moins un créneau', 'error');
+                return;
+            }
+
+            const nom = document.getElementById('nom').value;
+            const prenom = document.getElementById('prenom').value;
+            const email = document.getElementById('email').value;
+
+            let successCount = 0;
+            let errorMessages = [];
+
+            selectedSlots.forEach(slot => {
+                const slotValue = slot.value;
+                const [heure, enseignant] = slotValue.split('_');
+                
+                // Vérifier si le créneau est déjà pris
+                if (appointments[slotValue]) {
+                    errorMessages.push(`${heure} avec ${enseignant} est déjà pris`);
+                    slot.checked = false;
+                    return;
+                }
+                
+                const appointment = {
+                    date: rdvDate,
+                    nom: nom,
+                    prenom: prenom,
+                    email: email,
+                    slot: slotValue,
+                    timestamp: new Date().toISOString()
+                };
+
+                appointments[slotValue] = appointment;
+                successCount++;
+            });
+
+            if (successCount > 0) {
+                saveAppointments();
+                updateScheduleDisplay();
+                
+                let message = `✓ ${successCount} inscription(s) confirmée(s) pour le ${rdvDate}`;
+                if (errorMessages.length > 0) {
+                    message += `<br>⚠️ ${errorMessages.join(', ')}`;
+                }
+                showMessage('student-message', message, successCount > 0 ? 'success' : 'error');
+                
+                resetForm();
+            } else {
+                showMessage('student-message', `⚠️ ${errorMessages.join(', ')}`, 'error');
+            }
+        };
+
+        function resetForm() {
+            document.getElementById('nom').value = '';
+            document.getElementById('prenom').value = '';
+            document.getElementById('email').value = '';
+            const checkboxes = document.querySelectorAll('input[name="slot"]');
+            checkboxes.forEach(cb => cb.checked = false);
+        }
+
+        // Gestion admin
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+            
+            if (tab === 'admin') {
+                updateAdminStats();
+            }
+        }
+
+        function verifyAdmin() {
+            const password = document.getElementById('admin-password').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('admin-content').style.display = 'block';
+                showMessage('admin-message', '✓ Connexion réussie', 'success');
+                
+                // Charger la date actuelle dans le champ admin
+                if (rdvDate) {
+                    document.getElementById('admin-rdv-date').value = rdvDate;
+                }
+                
+                displayAppointments();
+                updateAdminStats();
+            } else {
+                showMessage('admin-message', '✗ Mot de passe incorrect', 'error');
+            }
+        }
+
+        function setRdvDate() {
+            const newDate = document.getElementById('admin-rdv-date').value;
+            
+            if (!newDate) {
+                showMessage('admin-message', '⚠️ Veuillez sélectionner une date', 'error');
+                return;
+            }
+            
+            if (Object.keys(appointments).length > 0 && newDate !== rdvDate) {
+                if (!confirm('⚠️ Changer la date supprimera toutes les inscriptions existantes. Continuer ?')) {
+                    return;
+                }
+                appointments = {};
+                saveAppointments();
+                updateScheduleDisplay();
+            }
+            
+            rdvDate = newDate;
+            saveRdvDate();
+            updateDateDisplay();
+            displayAppointments();
+            updateAdminStats();
+            showMessage('admin-message', `✓ Date définie : ${formatDate(newDate)}`, 'success');
+        }
+
+        function updateDateDisplay() {
+            const dateElement = document.getElementById('current-rdv-date');
+            if (rdvDate) {
+                dateElement.textContent = formatDate(rdvDate);
+                dateElement.style.color = '#155724';
+                dateElement.style.fontWeight = 'bold';
+            } else {
+                dateElement.textContent = 'Non définie par l\'administrateur';
+                dateElement.style.color = '#856404';
+            }
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('fr-FR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function displayAppointments() {
+            const list = document.getElementById('appointments-list');
+            list.innerHTML = '';
+
+            if (Object.keys(appointments).length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">Aucune inscription pour le moment</p>';
+                return;
+            }
+
+            Object.entries(appointments).forEach(([slotId, appt]) => {
+                const [heure, enseignant] = slotId.split('_');
+                
+                const item = document.createElement('div');
+                item.className = 'appointment-item';
+                
+                item.innerHTML = `
+                    <div class="appointment-info">
+                        <div class="appointment-time">${heure} - ${enseignant}</div>
+                        <div class="appointment-student">
+                            ${appt.nom} ${appt.prenom} (${appt.email}) - ${appt.date}
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteAppointment('${slotId}')">✗ Supprimer</button>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+
+        function deleteAppointment(slotId) {
+            if (confirm('Supprimer cette inscription ?')) {
+                delete appointments[slotId];
+                saveAppointments();
+                displayAppointments();
+                updateScheduleDisplay();
+                updateAdminStats();
+                showMessage('admin-message', '✓ Inscription supprimée', 'success');
+            }
+        }
+
+        function resetAllAppointments() {
+            if (confirm('⚠️ ATTENTION : Supprimer TOUTES les inscriptions ? Cette action est irréversible !')) {
+                appointments = {};
+                saveAppointments();
+                displayAppointments();
+                updateScheduleDisplay();
+                updateAdminStats();
+                showMessage('admin-message', '✓ Toutes les inscriptions ont été supprimées', 'success');
+            }
+        }
+
+        function updateAdminStats() {
+            const total = Object.keys(appointments).length;
+            const totalSlots = HEURES.length * ENSEIGNANTS.length;
+            const fillRate = ((total / totalSlots) * 100).toFixed(1);
+
+            document.getElementById('total-appointments').textContent = total;
+            document.getElementById('total-slots').textContent = totalSlots - total;
+            document.getElementById('fill-rate').textContent = fillRate + '%';
+        }
+
+        function exportData() {
+            let csv = 'Date,Heure,Enseignant,Nom,Prénom,Email\n';
+            
+            Object.entries(appointments).forEach(([slotId, appt]) => {
+                const [heure, enseignant] = slotId.split('_');
+                csv += `${appt.date},${heure},${enseignant},${appt.nom},${appt.prenom},${appt.email}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rendez-vous_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            
+            showMessage('admin-message', '✓ Export CSV réussi', 'success');
+        }
+
+        // Stockage localStorage
+        function saveAppointments() {
+            localStorage.setItem('rdv_appointments', JSON.stringify(appointments));
+        }
+
+        function loadAppointments() {
+            const stored = localStorage.getItem('rdv_appointments');
+            if (stored) {
+                appointments = JSON.parse(stored);
+            }
+        }
+
+        function saveRdvDate() {
+            localStorage.setItem('rdv_date', rdvDate);
+        }
+
+        function loadRdvDate() {
+            const stored = localStorage.getItem('rdv_date');
+            if (stored) {
+                rdvDate = stored;
+            }
+        }
+
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                el.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
